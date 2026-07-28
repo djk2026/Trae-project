@@ -1,0 +1,34 @@
+{
+  "name": "fund-explainer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "基金持仓解释工具 - 让普通基民10秒内看懂今天的基金收益",
+  "scripts": {
+    "dev": "pnpm run --parallel dev:web dev:server",
+    "dev:web": "pnpm --filter @fund-explainer/web dev",
+    "dev:server": "pnpm --filter @fund-explainer/server dev",
+    "dev:data": "cd apps/data-service && python -m uvicorn main:app --host 0.0.0.0 --port 8000 --reload",
+    "build": "pnpm run build:shared && pnpm run build:web && pnpm run build:server",
+    "build:web": "pnpm --filter @fund-explainer/web build",
+    "build:server": "pnpm --filter @fund-explainer/server build",
+    "build:shared": "pnpm --filter @fund-explainer/shared build",
+    "typecheck": "pnpm --filter @fund-explainer/shared typecheck && pnpm --filter @fund-explainer/web typecheck && pnpm --filter @fund-explainer/server typecheck",
+    "typecheck:web": "pnpm --filter @fund-explainer/web typecheck",
+    "typecheck:server": "pnpm --filter @fund-explainer/server typecheck",
+    "test": "pnpm --filter @fund-explainer/web test && pnpm --filter @fund-explainer/server test",
+    "test:server": "pnpm --filter @fund-explainer/server test",
+    "test:web": "pnpm --filter @fund-explainer/web test",
+    "test:data": "cd apps/data-service && python -m pytest tests/ -v",
+    "lint": "echo 'Lint configured but not enforced in phase 0'",
+    "format": "prettier --write \"**/*.{ts,tsx,vue,json,md,scss,css}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,vue,json,md,scss,css}\""
+  },
+  "devDependencies": {
+    "prettier": "^3.3.0",
+    "typescript": "^5.6.0"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "pnpm": ">=9.0.0"
+  }
+}

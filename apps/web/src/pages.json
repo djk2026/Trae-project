@@ -1,0 +1,98 @@
+{
+  "pages": [
+    {
+      "path": "pages/onboarding/onboarding",
+      "style": {
+        "navigationBarTitleText": "基金持仓解释工具",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/portfolio/portfolio",
+      "style": {
+        "navigationBarTitleText": "基金持仓解释工具",
+        "navigationStyle": "default"
+      }
+    },
+    {
+      "path": "pages/search/search",
+      "style": {
+        "navigationBarTitleText": "搜索基金",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/amount/amount",
+      "style": {
+        "navigationBarTitleText": "添加持仓",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/explanation/explanation",
+      "style": {
+        "navigationBarTitleText": "涨跌解读",
+        "navigationStyle": "default"
+      }
+    },
+    {
+      "path": "pages/manage/manage",
+      "style": {
+        "navigationBarTitleText": "持仓管理",
+        "navigationStyle": "default"
+      }
+    },
+    {
+      "path": "pages/guide/guide",
+      "style": {
+        "navigationBarTitleText": "数据与可信度说明",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/privacy/privacy",
+      "style": {
+        "navigationBarTitleText": "隐私与免责声明",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/my-holdings/my-holdings",
+      "style": {
+        "navigationBarTitleText": "我的持仓",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/market-breadth/market-breadth",
+      "style": {
+        "navigationBarTitleText": "涨跌明细",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/holding-detail/holding-detail",
+      "style": {
+        "navigationBarTitleText": "持仓详情",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/history/history",
+      "style": {
+        "navigationBarTitleText": "历史回顾",
+        "navigationStyle": "custom"
+      }
+    }
+  ],
+  "globalStyle": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "基金持仓解释工具",
+    "navigationBarBackgroundColor": "#FFFFFF",
+    "backgroundColor": "#F5F5F5"
+  },
+  "easycom": {
+    "autoscan": true,
+    "custom": {}
+  }
+}

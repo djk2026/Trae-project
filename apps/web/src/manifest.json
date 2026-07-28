@@ -1,0 +1,14 @@
+{
+  "$schema": "https://cdn.jsdelivr.net/npm/@dcloudio/uni-cli-shared@3.0.0-alpha-4021020241114001/package.json",
+  "name": "fund-explainer",
+  "appid": "__UNI__FUND_EXPLAINER",
+  "description": "基金持仓解释工具",
+  "versionName": "0.1.0",
+  "versionCode": "1",
+  "locale": "zh-Hans",
+  "transformPx": false,
+  "uniStatistics": {
+    "enable": false
+  },
+  "vueVersion": "3"
+}
