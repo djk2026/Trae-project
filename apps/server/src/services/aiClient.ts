@@ -1,3 +1,5 @@
+import type { AiProviderConfig } from "@fund-explainer/shared";
+
 function getEnv(key: string, fallback = ""): string {
   return process.env[key] || fallback;
 }
@@ -14,6 +16,11 @@ export function getModelName(): string {
   return getEnv("AI_MODEL");
 }
 
+export function isAiConfigValid(config?: AiProviderConfig): boolean {
+  if (!config) return false;
+  return config.enabled && !!config.apiKey && !!config.baseUrl && !!config.model;
+}
+
 export async function callAi(systemPrompt: string, userPrompt: string): Promise<string> {
   if (!isAiEnabled()) {
     throw new Error("AI not configured");
@@ -24,6 +31,30 @@ export async function callAi(systemPrompt: string, userPrompt: string): Promise<
   const model = getEnv("AI_MODEL");
   const timeoutMs = parseInt(getEnv("AI_TIMEOUT_MS", "30000"), 10);
 
+  return executeAiCall(apiKey, baseUrl, model, systemPrompt, userPrompt, timeoutMs);
+}
+
+export async function callAiWithConfig(
+  config: AiProviderConfig,
+  systemPrompt: string,
+  userPrompt: string,
+): Promise<string> {
+  if (!isAiConfigValid(config)) {
+    throw new Error("AI not configured");
+  }
+
+  const timeoutMs = parseInt(getEnv("AI_TIMEOUT_MS", "30000"), 10);
+  return executeAiCall(config.apiKey, config.baseUrl, config.model, systemPrompt, userPrompt, timeoutMs);
+}
+
+async function executeAiCall(
+  apiKey: string,
+  baseUrl: string,
+  model: string,
+  systemPrompt: string,
+  userPrompt: string,
+  timeoutMs: number,
+): Promise<string> {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
@@ -63,7 +94,8 @@ export async function callAi(systemPrompt: string, userPrompt: string): Promise<
       throw new Error("AI response is not valid JSON");
     }
     
-    const content = (data as Record<string, unknown>)?.choices?.[0]?.message?.content as string | undefined;
+    const parsed = data as { choices?: Array<{ message?: { content?: string } }> };
+    const content = parsed?.choices?.[0]?.message?.content;
     if (!content) {
       throw new Error("AI response content is empty");
     }

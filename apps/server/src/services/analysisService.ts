@@ -1,9 +1,9 @@
-import type { PortfolioCalculationResult, AnalysisResult, AnalysisContext } from "@fund-explainer/shared";
+import type { PortfolioCalculationResult, AnalysisResult, AnalysisContext, AiProviderConfig } from "@fund-explainer/shared";
 import { DataMode } from "@fund-explainer/shared";
 import { PortfolioService } from "./portfolioService";
 import { AnalysisContextBuilder } from "./analysisContextBuilder";
 import { RuleBasedAnalysisService } from "./ruleBasedAnalysisService";
-import { callAi, isAiEnabled, getModelName } from "./aiClient";
+import { callAi, callAiWithConfig, isAiEnabled, isAiConfigValid, getModelName } from "./aiClient";
 import { buildSystemPrompt, buildUserPrompt } from "./aiPromptBuilder";
 import { getNewsSummary } from "./newsService";
 import { getEnrichedData, formatEnrichedDataForPrompt } from "./dataEnricher";
@@ -78,7 +78,7 @@ function processAiResponse(
 
 export async function analyzePortfolioAsync(
   request: PortfolioCalculationRequest,
-  options?: { bypassCache?: boolean },
+  options?: { bypassCache?: boolean; aiConfig?: AiProviderConfig },
 ): Promise<AnalysisResult> {
   const result = portfolioService.calculate(request);
   const context = contextBuilder.build(result);
@@ -94,8 +94,13 @@ export async function analyzePortfolioAsync(
     return ensureKnowledgeCard(ruleService.generate(context), context);
   }
 
-  if (isAiEnabled()) {
-    const modelName = getModelName();
+  // 优先使用用户自定义配置，其次使用环境变量配置
+  const useCustomConfig = isAiConfigValid(options?.aiConfig);
+  const useEnvConfig = isAiEnabled();
+  const useAi = useCustomConfig || useEnvConfig;
+
+  if (useAi) {
+    const modelName = useCustomConfig ? options!.aiConfig!.model : getModelName();
     const cacheKey = cacheService.getKey(context, modelName);
 
     if (!options?.bypassCache) {
@@ -130,8 +135,13 @@ export async function analyzePortfolioAsync(
         console.log(`[AnalysisService] Injected enriched sector data (${enrichedData!.sectors.length} sectors, ${enrichedData!.commodities.length} commodities)`);
       }
 
+      const systemPrompt = buildSystemPrompt();
+      const userPrompt = buildUserPrompt(context, newsSummary || undefined, sectorDataText || undefined);
+
       const rawResponse = await Promise.race([
-        callAi(buildSystemPrompt(), buildUserPrompt(context, newsSummary || undefined, sectorDataText || undefined)),
+        useCustomConfig
+          ? callAiWithConfig(options!.aiConfig!, systemPrompt, userPrompt)
+          : callAi(systemPrompt, userPrompt),
         new Promise<never>((_, reject) =>
           setTimeout(() => reject(new Error("AI request timeout")), timeoutMs)
         ),

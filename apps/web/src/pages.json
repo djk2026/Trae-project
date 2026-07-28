@@ -83,6 +83,13 @@
         "navigationBarTitleText": "历史回顾",
         "navigationStyle": "custom"
       }
+    },
+    {
+      "path": "pages/ai-settings/ai-settings",
+      "style": {
+        "navigationBarTitleText": "AI 解读设置",
+        "navigationStyle": "custom"
+      }
     }
   ],
   "globalStyle": {

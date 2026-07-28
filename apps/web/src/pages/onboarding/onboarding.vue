@@ -43,6 +43,10 @@ function goMyHoldings() {
   uni.reLaunch({ url: "/pages/my-holdings/my-holdings" });
 }
 
+function goAiSettings() {
+  uni.navigateTo({ url: "/pages/ai-settings/ai-settings" });
+}
+
 function goToBreadth(category: "up" | "down" | "flat") {
   uni.navigateTo({ url: `/pages/market-breadth/market-breadth?category=${category}` });
 }
@@ -112,6 +116,8 @@ onMounted(() => {
       <text class="onboarding__link" @tap="goGuide">数据与可信度说明</text>
       <text class="onboarding__divider">|</text>
       <text class="onboarding__link" @tap="goPrivacy">隐私与免责声明</text>
+      <text class="onboarding__divider">|</text>
+      <text class="onboarding__link onboarding__link--ai" @tap="goAiSettings">AI 设置</text>
     </view>
 
   </view>
@@ -201,6 +207,10 @@ onMounted(() => {
   &__link {
     font-size: 24rpx;
     color: #A0AEC0;
+
+    &--ai {
+      color: #2b6ff2;
+    }
   }
 
   &__divider {

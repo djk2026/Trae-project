@@ -21,12 +21,13 @@ router.post("/portfolio", async (req: Request, res: Response) => {
 
   try {
     const bypassCache = req.body?.bypassCache === true;
+    const aiConfig = req.body?.aiConfig;
     const result = await analyzePortfolioAsync(
       {
         mode: parsed.data.mode as HoldingMode,
         holdings: parsed.data.holdings,
       },
-      { bypassCache },
+      { bypassCache, aiConfig },
     );
 
     const response: ApiResponse<AnalysisResult> = {

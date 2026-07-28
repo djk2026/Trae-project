@@ -641,3 +641,17 @@ export interface MarketTemperature {
   dataTimestamp: string;
   sourceDescription: string;
 }
+
+/** ──────── AI 提供商配置 ──────── */
+
+/** AI 提供商类型 */
+export type AiProvider = 'deepseek' | 'openai' | 'zhipu' | 'tongyi' | 'ollama' | 'custom';
+
+/** AI 提供商配置 */
+export interface AiProviderConfig {
+  enabled: boolean;
+  provider: AiProvider;
+  apiKey: string;
+  baseUrl: string;
+  model: string;
+}

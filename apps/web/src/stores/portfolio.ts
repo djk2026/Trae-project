@@ -11,6 +11,7 @@ import type {
   AnalysisResult,
   DataStatus,
   MarketSnapshotRefreshResponse,
+  AiProviderConfig,
 } from "@fund-explainer/shared";
 import { HoldingMode, DataMode } from "@fund-explainer/shared";
 import { getStorage, setStorage, removeStorage } from "./storage";
@@ -211,14 +212,31 @@ export const usePortfolioStore = defineStore("portfolio", () => {
 
     isAnalysisLoading.value = true;
     try {
-      const res = await apiClient.analyzePortfolio({
+      // 读取用户自定义 AI 配置
+      const aiConfig = getStorage<AiProviderConfig>("ai_provider_config", {
+        enabled: false,
+        provider: "deepseek",
+        apiKey: "",
+        baseUrl: "",
+        model: "",
+      });
+
+      const requestBody = {
         mode: mode.value,
         holdings: holdings.value.map((h) => ({
           fundCode: h.fundCode,
           amount: h.amount,
         })),
         bypassCache,
-      });
+        aiConfig: undefined as AiProviderConfig | undefined,
+      };
+
+      // 仅在用户启用 AI 且配置完整时才发送
+      if (aiConfig.enabled && aiConfig.apiKey && aiConfig.baseUrl && aiConfig.model) {
+        requestBody.aiConfig = aiConfig;
+      }
+
+      const res = await apiClient.analyzePortfolio(requestBody);
       if (res.success) {
         analysisResult.value = res.data;
       }

@@ -25,6 +25,7 @@ import type {
   HoldingRecord,
   AddHoldingRecordRequest,
   HistoryResponse,
+  AiProviderConfig,
 } from "@fund-explainer/shared";
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "";
@@ -173,7 +174,7 @@ class ApiClient {
 
   /** 获取持仓解读 */
   async analyzePortfolio(
-    request: AnalysisRequest & { bypassCache?: boolean },
+    request: AnalysisRequest & { bypassCache?: boolean; aiConfig?: AiProviderConfig },
   ): Promise<ApiResponse<AnalysisResult>> {
     return this.post<ApiResponse<AnalysisResult>>(
       "/api/analysis/portfolio",
