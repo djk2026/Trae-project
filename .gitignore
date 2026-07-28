@@ -26,6 +26,11 @@ Thumbs.db
 npm-debug.log*
 pnpm-debug.log*
 
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
 # uni-app
 apps/web/unpackage/
 
