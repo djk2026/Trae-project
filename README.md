@@ -126,14 +126,28 @@ pnpm dev
 
 ## AI 解读配置（可选）
 
+### 方式一：前端页面配置（推荐）
+
+打开应用后，在首页底部点击 **「AI 设置」**，即可在页面上直接配置：
+
+- 选择 AI 提供商（DeepSeek / OpenAI / 智谱 / 通义千问 / Ollama / 自定义）
+- 填入 API Key
+- 开关 AI 解读
+
+配置仅保存在浏览器本地，无需编辑文件。
+
+### 方式二：环境变量配置
+
 在 `.env` 中配置你的 DeepSeek API Key（或其他兼容 OpenAI 格式的模型）：
 
 ```env
 AI_ENABLED=true
 AI_API_KEY=你的API Key
-AI_BASE_URL=https://api.deepseek.com/v1
+AI_BASE_URL=https://api.deepseek.com
 AI_MODEL=deepseek-chat
 ```
+
+> 注意：前端页面配置的优先级高于 `.env` 配置。
 
 未配置时，系统自动使用规则模板解读，所有功能完整可用。
 
