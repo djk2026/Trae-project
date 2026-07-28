@@ -393,7 +393,7 @@ export interface KnowledgeCard {
   /** 来源：BUILTIN(预建知识库) 或 AI_GENERATED(AI自由生成) */
   source: "BUILTIN" | "AI_GENERATED";
   /** 如果是预建知识库匹配的，记录匹配的概念 key */
-  matchedConceptKey?: string;
+  matchedConceptKey?: string | null;
 }
 
 /** 分析结果（AI或规则） */

@@ -110,14 +110,15 @@ onMounted(() => {
       <view class="onboarding__btn onboarding__btn--secondary" @tap="goMyHoldings">
         <text class="onboarding__btn-text">我的持仓</text>
       </view>
+      <view class="onboarding__btn onboarding__btn--ai" @tap="goAiSettings">
+        <text class="onboarding__btn-text">AI 设置</text>
+      </view>
     </view>
 
     <view class="onboarding__links">
       <text class="onboarding__link" @tap="goGuide">数据与可信度说明</text>
       <text class="onboarding__divider">|</text>
       <text class="onboarding__link" @tap="goPrivacy">隐私与免责声明</text>
-      <text class="onboarding__divider">|</text>
-      <text class="onboarding__link onboarding__link--ai" @tap="goAiSettings">AI 设置</text>
     </view>
 
   </view>
@@ -182,6 +183,11 @@ onMounted(() => {
       background: #FFFFFF;
       border: 2rpx solid #E2E8F0;
     }
+
+    &--ai {
+      background: #FFFFFF;
+      border: 2rpx solid #E2E8F0;
+    }
   }
 
   &__btn-text {
@@ -193,6 +199,10 @@ onMounted(() => {
     }
 
     .onboarding__btn--secondary & {
+      color: #1A1A2E;
+    }
+
+    .onboarding__btn--ai & {
       color: #1A1A2E;
     }
   }
@@ -207,10 +217,6 @@ onMounted(() => {
   &__link {
     font-size: 24rpx;
     color: #A0AEC0;
-
-    &--ai {
-      color: #2b6ff2;
-    }
   }
 
   &__divider {

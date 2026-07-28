@@ -64,7 +64,7 @@ export class MarketTemperatureService {
       hasHoldings,
       dataTimestamp: toBeijingISOString(),
       sourceDescription: (upCount + downCount + flatCount + noDataCount) > 0
-        ? "已收录ETF·涨跌统计"
+        ? "公开行情数据"
         : "暂无ETF行情数据",
     };
   }

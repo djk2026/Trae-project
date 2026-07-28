@@ -222,11 +222,7 @@ onMounted(() => {
       <text class="info-section__title">关于 AI 解读</text>
       <view class="info-section__item">
         <text class="info-section__label">费用</text>
-        <text class="info-section__value">各 AI 服务商按调用量收费，通常每次解读花费几分钱到几毛钱</text>
-      </view>
-      <view class="info-section__item">
-        <text class="info-section__label">模型推荐</text>
-        <text class="info-section__value">DeepSeek 性价比最高；Ollama 可免费本地运行，但需自行安装</text>
+        <text class="info-section__value">各AI服务商按调用量收费，通常每次解读花费几分钱</text>
       </view>
       <view class="info-section__item">
         <text class="info-section__label">隐私</text>

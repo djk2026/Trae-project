@@ -8,7 +8,7 @@ export const knowledgeCardSchema = z.object({
   withExample: z.string().min(20).max(200),
   relatedConcepts: z.array(z.string()).min(1).max(5),
   source: z.enum(["BUILTIN", "AI_GENERATED"]),
-  matchedConceptKey: z.string().optional(),
+  matchedConceptKey: z.string().nullable().optional(),
 });
 
 export const aiOutputSchema = z.object({
