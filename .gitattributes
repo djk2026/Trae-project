@@ -1,0 +1,4 @@
+# Windows batch files MUST use CRLF line endings
+# CMD.EXE cannot parse LF-only bat files
+*.bat text eol=crlf
+*.cmd text eol=crlf

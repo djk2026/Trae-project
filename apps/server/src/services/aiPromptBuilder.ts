@@ -22,6 +22,7 @@ export function buildSystemPrompt(): string {
 8. 不要让用户关注你提到的基金
 9. 所有指数、行业信息必须来自输入JSON，注明来自 trackingIndexName 或 industry
 10. 禁止用"第X条新闻"编号引用；应直接转述新闻要点，如"据今日报道…"
+11. 每只基金在全文中最多只出现一次涨跌幅数字；再次提及时用"上涨""下跌""走强""走弱"代替，避免重复啰嗦
 
 【输出字段类型（严格遵守，否则JSON校验失败）】
 - summary: 字符串

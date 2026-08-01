@@ -5,16 +5,20 @@ export function seedDatabase(): void {
   const db = getDb();
   initDb();
 
-  // 清空三张表
-  db.exec("DELETE FROM funds");
-  db.exec("DELETE FROM market_snapshots");
+  // --- demo_scenarios 表：每次都清理重写 ---
   db.exec("DELETE FROM demo_scenarios");
 
-  // --- funds 表：已废弃演示基金，所有ETF数据由 etf_funds 表提供 ---
-  // 原12条 DEMO0XX 记录已移除，避免伪造代码污染真实ETF数据
-  // QDII 基金（恒生科技、纳斯达克100）因无法获取实时行情，已移除
+  // --- market_snapshots 表：仅在表为空时种子，避免覆盖已获取的真实行情 ---
+  const snapshotCount = (db.prepare("SELECT COUNT(*) AS cnt FROM market_snapshots").get() as { cnt: number }).cnt;
+  if (snapshotCount > 0) {
+    console.log(`[DB] market_snapshots already has ${snapshotCount} records, skip seeding`);
+    // 仍然写 demo_scenarios
+    writeDemoScenarios(db);
+    return;
+  }
 
-  // --- market_snapshots 表：指数+ETF行情 ---
+  // --- funds 表：已废弃演示基金，所有ETF数据由 etf_funds 表提供 ---
+  db.exec("DELETE FROM funds");
   const insertSnapshot = db.prepare(`
     INSERT INTO market_snapshots (
       symbol, symbol_name, symbol_type, market, change_percent, price,
@@ -53,7 +57,11 @@ export function seedDatabase(): void {
     });
   }
 
-  // --- demo_scenarios 表 ---
+  writeDemoScenarios(db);
+  console.log("[DB] Seed data inserted");
+}
+
+function writeDemoScenarios(db: ReturnType<typeof getDb>): void {
   db.prepare(`
     INSERT INTO demo_scenarios (id, name, description, demo_date, holdings_json, enabled)
     VALUES (@id, @name, @description, @demo_date, @holdings_json, @enabled)
@@ -69,8 +77,6 @@ export function seedDatabase(): void {
     ]),
     enabled: 1,
   });
-
-  console.log("[DB] Seed data inserted");
 }
 
 export function resetDatabase(): void {

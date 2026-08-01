@@ -396,7 +396,7 @@ export async function getNewsSummary(holdings?: string[]): Promise<string> {
       items = items
         .map((item) => ({ item, score: matchIndustryScore(item, keywords) }))
         .sort((a, b) => b.score - a.score)
-        .slice(0, 15)
+        .slice(0, 8)
         .map((s) => s.item);
     } else {
       items = items.slice(0, 15);

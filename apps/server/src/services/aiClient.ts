@@ -21,7 +21,7 @@ export function isAiConfigValid(config?: AiProviderConfig): boolean {
   return config.enabled && !!config.apiKey && !!config.baseUrl && !!config.model;
 }
 
-export async function callAi(systemPrompt: string, userPrompt: string): Promise<string> {
+export async function callAi(systemPrompt: string, userPrompt: string, maxTokens?: number): Promise<string> {
   if (!isAiEnabled()) {
     throw new Error("AI not configured");
   }
@@ -31,20 +31,21 @@ export async function callAi(systemPrompt: string, userPrompt: string): Promise<
   const model = getEnv("AI_MODEL");
   const timeoutMs = parseInt(getEnv("AI_TIMEOUT_MS", "30000"), 10);
 
-  return executeAiCall(apiKey, baseUrl, model, systemPrompt, userPrompt, timeoutMs);
+  return executeAiCall(apiKey, baseUrl, model, systemPrompt, userPrompt, timeoutMs, maxTokens);
 }
 
 export async function callAiWithConfig(
   config: AiProviderConfig,
   systemPrompt: string,
   userPrompt: string,
+  maxTokens?: number,
 ): Promise<string> {
   if (!isAiConfigValid(config)) {
     throw new Error("AI not configured");
   }
 
   const timeoutMs = parseInt(getEnv("AI_TIMEOUT_MS", "30000"), 10);
-  return executeAiCall(config.apiKey, config.baseUrl, config.model, systemPrompt, userPrompt, timeoutMs);
+  return executeAiCall(config.apiKey, config.baseUrl, config.model, systemPrompt, userPrompt, timeoutMs, maxTokens);
 }
 
 async function executeAiCall(
@@ -54,6 +55,7 @@ async function executeAiCall(
   systemPrompt: string,
   userPrompt: string,
   timeoutMs: number,
+  maxTokens?: number,
 ): Promise<string> {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
@@ -74,8 +76,9 @@ async function executeAiCall(
         ],
         temperature: 0.3,
         top_p: 0.9,
-        max_tokens: 3000,
+        max_tokens: maxTokens || 3000,
         stream: false,
+        thinking: { type: "disabled" },
       }),
       signal: controller.signal,
     });
@@ -94,9 +97,25 @@ async function executeAiCall(
       throw new Error("AI response is not valid JSON");
     }
     
-    const parsed = data as { choices?: Array<{ message?: { content?: string } }> };
-    const content = parsed?.choices?.[0]?.message?.content;
+    const parsed = data as { 
+      choices?: Array<{ 
+        message?: { 
+          content?: string;
+          reasoning_content?: string;
+        } 
+      }> 
+    };
+    const message = parsed?.choices?.[0]?.message;
+    let content = message?.content;
+    
+    // DeepSeek reasoning 模型可能把实际回复放在 reasoning_content 里，content 为空
+    if (!content && message?.reasoning_content) {
+      console.log("[AiClient] content is empty, falling back to reasoning_content");
+      content = message.reasoning_content;
+    }
+    
     if (!content) {
+      console.warn("[AiClient] Raw response (first 500):", rawText.substring(0, 500));
       throw new Error("AI response content is empty");
     }
 

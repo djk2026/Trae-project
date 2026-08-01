@@ -55,6 +55,7 @@ export const usePortfolioStore = defineStore("portfolio", () => {
   // 分析结果（来自后端 /api/analysis/portfolio）
   const analysisResult = ref<AnalysisResult | null>(null);
   const isAnalysisLoading = ref(false);
+  const thinkingText = ref<string>("");
 
   // 数据状态（来自后端 /api/system/data-status）
   const dataStatus = ref<DataStatus | null>(null);
@@ -73,11 +74,12 @@ export const usePortfolioStore = defineStore("portfolio", () => {
   // 持仓签名：用于检测组合结果是否真正变化，避免重复 AI 分析
   let lastAnalysisSignature = "";
   function computeSignature(result: PortfolioCalculationResult): string {
+    const round3 = (n: number) => Math.round(n * 1000) / 1000;
     const codes = result.contributions
-      .map(c => `${c.fundCode}:${c.amount}:${c.estimatedReturn}`)
+      .map(c => `${c.fundCode}:${c.amount}:${round3(c.estimatedReturn)}`)
       .sort()
       .join(",");
-    return `${result.totalAmount}:${Math.round(result.estimatedReturnAmount * 100)}:${codes}`;
+    return `${result.totalAmount}:${round3(result.estimatedReturnAmount)}:${codes}`;
   }
 
   function persistHoldings() {
@@ -132,6 +134,7 @@ export const usePortfolioStore = defineStore("portfolio", () => {
     if (holdings.value.length === 0) {
       portfolioResult.value = null;
       analysisResult.value = null;
+      thinkingText.value = "";
       loadError.value = null;
       return;
     }
@@ -221,14 +224,13 @@ export const usePortfolioStore = defineStore("portfolio", () => {
         model: "",
       });
 
-      const requestBody = {
+      const requestBody: any = {
         mode: mode.value,
         holdings: holdings.value.map((h) => ({
           fundCode: h.fundCode,
           amount: h.amount,
         })),
         bypassCache,
-        aiConfig: undefined as AiProviderConfig | undefined,
       };
 
       // 仅在用户启用 AI 且配置完整时才发送
@@ -310,6 +312,7 @@ export const usePortfolioStore = defineStore("portfolio", () => {
     holdings.value = [];
     portfolioResult.value = null;
     analysisResult.value = null;
+    thinkingText.value = "";
     loadError.value = null;
     extendedHoldings.value = {};
     persistHoldings();
@@ -362,6 +365,7 @@ export const usePortfolioStore = defineStore("portfolio", () => {
     fundNames,
     analysisResult,
     isAnalysisLoading,
+    thinkingText,
     holdingCount,
     isSimulation,
     isReal,

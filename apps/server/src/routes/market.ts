@@ -1,7 +1,7 @@
 import { Router, Request, Response } from "express";
 import { MarketTemperatureService } from "../services/marketTemperatureService";
 import { SystemService } from "../services/systemService";
-import { getEffectiveMode } from "../services/marketSnapshotSyncService";
+import { getConfiguredMode, getEffectiveMode, resetEffectiveMode } from "../services/marketSnapshotSyncService";
 import { DataMode } from "@fund-explainer/shared";
 import type { ApiResponse, MarketTemperature } from "@fund-explainer/shared";
 import { toBeijingISOString } from "../utils/time";
@@ -12,14 +12,8 @@ const systemService = new SystemService();
 
 router.get("/temperature", async (req: Request, res: Response) => {
   try {
-    // 公开网络模式下，先刷新行情数据
-    if (getEffectiveMode() === DataMode.PUBLIC_NETWORK) {
-      try {
-        await systemService.refreshPublicData();
-      } catch {
-        // 刷新失败不影响，已有数据库快照兜底
-      }
-    }
+    // 数据同步由启动时的 auto-sync 负责
+    // 温度路由只读 DB，不做主动刷新，避免与 auto-sync 竞态
 
     // 从 query 中获取持仓信息用于计算收益
     let holdings: { fundCode: string; amount: number }[] | undefined;

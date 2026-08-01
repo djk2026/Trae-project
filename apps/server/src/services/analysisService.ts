@@ -36,12 +36,66 @@ function ensureKnowledgeCard(result: AnalysisResult, context: AnalysisContext): 
   return result;
 }
 
+/**
+ * 从文本中提取 JSON 对象（通过匹配大括号平衡）。
+ * 适用于 DeepSeek reasoning 模型把 JSON 回复嵌入在思考过程中时。
+ */
+function extractJsonFromText(text: string): string | null {
+  // 先尝试整体解析
+  try {
+    JSON.parse(text.trim());
+    return text.trim();
+  } catch { /* 继续 */ }
+
+  // 搜索 ```json 代码块
+  const codeBlockMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/);
+  if (codeBlockMatch) {
+    try {
+      const candidate = codeBlockMatch[1].trim();
+      JSON.parse(candidate);
+      return candidate;
+    } catch { /* 继续 */ }
+  }
+
+  // 匹配大括号提取最外层 JSON 对象
+  const firstBrace = text.indexOf("{");
+  if (firstBrace === -1) return null;
+
+  let depth = 0;
+  let inString = false;
+  let escapeNext = false;
+
+  for (let i = firstBrace; i < text.length; i++) {
+    const ch = text[i];
+    if (escapeNext) { escapeNext = false; continue; }
+    if (ch === "\\") { escapeNext = true; continue; }
+    if (ch === '"') { inString = !inString; continue; }
+    if (inString) continue;
+    if (ch === "{") depth++;
+    if (ch === "}") {
+      depth--;
+      if (depth === 0) {
+        const candidate = text.substring(firstBrace, i + 1);
+        try {
+          JSON.parse(candidate);
+          return candidate;
+        } catch {
+          return null; // 找到平衡大括号但不是合法 JSON
+        }
+      }
+    }
+  }
+  return null;
+}
+
 function processAiResponse(
   rawResponse: string,
   context: AnalysisContext,
   modelName: string,
 ): AnalysisResult {
   let jsonStr = rawResponse.trim();
+
+  // 先尝试代码块提取
   const codeBlockMatch = jsonStr.match(/```(?:json)?\s*([\s\S]*?)```/);
   if (codeBlockMatch) {
     jsonStr = codeBlockMatch[1].trim();
@@ -51,7 +105,20 @@ function processAiResponse(
   try {
     parsed = JSON.parse(jsonStr);
   } catch {
-    throw new Error("AI response is not valid JSON");
+    // 原始文本不是合法 JSON，尝试从文本中提取 JSON 对象
+    const extracted = extractJsonFromText(rawResponse);
+    if (extracted) {
+      console.log("[AnalysisService] Extracted JSON from reasoning text");
+      jsonStr = extracted;
+      try {
+        parsed = JSON.parse(jsonStr);
+      } catch {
+        throw new Error("AI response is not valid JSON");
+      }
+    } else {
+      console.warn("[AnalysisService] Raw AI response (first 500):", rawResponse.substring(0, 500));
+      throw new Error("AI response is not valid JSON");
+    }
   }
 
   const validation = validateAiOutput(parsed);
@@ -123,25 +190,24 @@ export async function analyzePortfolioAsync(
         .filter((k) => k && k !== "🎯 未知" && k !== "未知");
       const uniqueKeywords = [...new Set(holdingKeywords)].slice(0, 10);
 
-      const [newsSummary, enrichedData] = await Promise.all([
-        getNewsSummary(uniqueKeywords.length > 0 ? uniqueKeywords : undefined).catch(() => ""),
-        getEnrichedData(uniqueKeywords).catch(() => null),
-      ]);
+      const newsSummary = await getNewsSummary(
+        uniqueKeywords.length > 0 ? uniqueKeywords : undefined
+      ).catch(() => "");
       if (newsSummary) {
         console.log(`[AnalysisService] Injected ${newsSummary.split("\n").length} news lines into prompt`);
       }
-      const sectorDataText = enrichedData ? formatEnrichedDataForPrompt(enrichedData) : "";
-      if (sectorDataText) {
-        console.log(`[AnalysisService] Injected enriched sector data (${enrichedData!.sectors.length} sectors, ${enrichedData!.commodities.length} commodities)`);
-      }
 
       const systemPrompt = buildSystemPrompt();
-      const userPrompt = buildUserPrompt(context, newsSummary || undefined, sectorDataText || undefined);
+      const userPrompt = buildUserPrompt(context, newsSummary || undefined);
+
+      const fundCount = context.contributions.length;
+      const maxTokens = Math.min(3000 + fundCount * 400, 6000);
+      console.log(`[AnalysisService] Using max_tokens=${maxTokens} for ${fundCount} funds`);
 
       const rawResponse = await Promise.race([
         useCustomConfig
-          ? callAiWithConfig(options!.aiConfig!, systemPrompt, userPrompt)
-          : callAi(systemPrompt, userPrompt),
+          ? callAiWithConfig(options!.aiConfig!, systemPrompt, userPrompt, maxTokens)
+          : callAi(systemPrompt, userPrompt, maxTokens),
         new Promise<never>((_, reject) =>
           setTimeout(() => reject(new Error("AI request timeout")), timeoutMs)
         ),

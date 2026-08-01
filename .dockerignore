@@ -1,0 +1,49 @@
+# 依赖（容器内会重新安装）
+node_modules/
+**/node_modules/
+
+# Git
+.git/
+.gitattributes
+.gitignore
+
+# 敏感配置
+.env
+.env.local
+.env.*.local
+
+# 构建产物
+**/dist/
+**/unpackage/
+**/.hbuilderx/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# 操作系统
+.DS_Store
+Thumbs.db
+
+# Python 缓存
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# 测试与覆盖率
+coverage/
+**/coverage/
+.nyc_output/
+
+# 文档
+README.md
+*.md
+
+# 日志
+*.log
+logs/

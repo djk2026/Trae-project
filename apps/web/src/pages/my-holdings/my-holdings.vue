@@ -564,7 +564,6 @@ onShow(() => {
             </view>
 
             <view v-if="store.analysisResult.evidence && store.analysisResult.evidence.length > 0" class="analysis__evidence">
-              <text class="analysis__evidence-title">涨跌数字</text>
               <view
                 v-for="(item, idx) in store.analysisResult.evidence"
                 :key="idx"

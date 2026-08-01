@@ -350,6 +350,33 @@ watch(
     }
   }
 
+  &__thinking-box {
+    margin-top: 24rpx;
+    padding: 20rpx 24rpx;
+    background: #2D3748;
+    border-radius: 12rpx;
+    max-height: 400rpx;
+    overflow-y: auto;
+    text-align: left;
+  }
+
+  &__thinking-label {
+    display: block;
+    font-size: 22rpx;
+    color: #A0AEC0;
+    margin-bottom: 12rpx;
+    font-weight: 600;
+  }
+
+  &__thinking-text {
+    display: block;
+    font-size: 24rpx;
+    color: #CBD5E0;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+
   &__error {
     display: flex;
     flex-direction: column;
