@@ -407,8 +407,11 @@ cd fund-explainer
 docker compose up -d
 ```
 ## 图片演示
+<img width="2928" height="1576" alt="image" src="https://github.com/user-attachments/assets/9695d34f-ad85-426c-a62d-13671247f70e" />
+<img width="2928" height="1576" alt="image" src="https://github.com/user-attachments/assets/2c20739c-67b5-4a2c-8db9-a1e2576453e8" />
+<img width="2928" height="1576" alt="image" src="https://github.com/user-attachments/assets/fc31a4a2-8015-44d4-be2a-3e663d9a1876" />
+<img width="2928" height="1576" alt="image" src="https://github.com/user-attachments/assets/f98fc46b-9dc9-4795-a8b9-9f9a3c958f84" />
+<img width="2928" height="1576" alt="image" src="https://github.com/user-attachments/assets/ff8e14c3-f6b5-47d5-a429-996218f8453b" />
+<img width="2928" height="1576" alt="image" src="https://github.com/user-attachments/assets/dcd4386b-1bd1-41b9-a907-2fef8c6352d5" />
 
-![alt text](image.png)
-![alt text](image-1.png)
-![alt text](image-2.png)
-![alt text](image-3.png)
+数据来自公开网络，侵删
